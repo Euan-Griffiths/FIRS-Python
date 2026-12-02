@@ -20,3 +20,6 @@ class mainBackend: # All backend operations for the project
         with fits.open(file_path) as self.hdul:
             pass
         print(self.hdul)
+
+    def data_render_Single_Image(self, Active_Data, MinValue, MaxValue, ColourMap):
+        pass
