@@ -4,11 +4,11 @@ import sys
 import tkinter.filedialog # Allows for the user to open local files from their computer
 import tkinter as tk # Tkinter for the projects frontend for the user
 from PIL import Image, ImageTk #Import pillow to resize images in Tkinter
-from running_code.Backend.BackendCode import mainBackend as bk #Import the backend code for the project
+from running_code.Backend.BackendCode import mainBackend #Import the backend code for the project
 
 class FrontendMain: # All frontend rendering 
     def __init__(self):
-        
+        self.bk = mainBackend
         #frontend global variables
         self.minval = 0
         self.maxval = 100
@@ -46,9 +46,9 @@ class FrontendMain: # All frontend rendering
         self.Menubar.add_cascade(menu=self.option_menu,label="Options")
         
         #Adding the options to the file menu
-        self.file_menu.add_command(label="New", command=lambda:bk.createnewInstance())
+        self.file_menu.add_command(label="New", command=lambda:self.bk.createnewInstance())
         self.file_menu.add_command(label="Save File", command=None)
-        self.file_menu.add_command(label="Open local File", command=lambda: bk.openfits(tk.filedialog.askopenfilename(initialdir = "/",title = "Select a File",filetypes = (("FITS files", "*.fits*"),("all files","*.*")))))
+        self.file_menu.add_command(label="Open local File", command=lambda: self.openfile())
         self.file_menu.add_command(label="Open Web File", command=lambda: tkinter.simpledialog.askstring("Webfile", "Enter the URL of the web file:", initialvalue=None, show=None, parent=None))
         self.file_menu.add_command(label="Exit", command=lambda:quit())
         
@@ -115,3 +115,8 @@ class FrontendMain: # All frontend rendering
        
     def main(self):
         pass
+
+    def openfile(self): #Implements the frontend logic for opening a file and selectors for opeing a file
+        self.path = tk.filedialog.askopenfilename(initialdir = "/",title = "Select a File",filetypes = (("FITS files", "*.fits*"),("all files","*.*")))
+        self.hdul = self.bk.get_headers(self.path)
+        print(self.hdul)

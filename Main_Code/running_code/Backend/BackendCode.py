@@ -16,10 +16,10 @@ class mainBackend: # All backend operations for the project
         import sys
         sys.exit()
 
-    def openfits(self, file_path): # Opens the fits file and returns the data and header
+    def get_headers(self, file_path): # Opens the fits file and returns the data and header
         with fits.open(file_path) as self.hdul:
-            pass
-        print(self.hdul)
+            self.info = self.hdul
+        return self.info
 
     def data_render_Single_Image(self, Active_Data, MinValue, MaxValue, ColourMap):
         pass
