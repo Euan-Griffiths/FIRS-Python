@@ -18,7 +18,7 @@ class mainBackend: # All backend operations for the project
 
     def get_headers(self, file_path): # Opens the fits file and returns the data and header
         with fits.open(file_path) as self.hdul:
-            self.info = self.hdul
+            self.info = self.hdul.info(output=False)
         return self.info
 
     def data_render_Single_Image(self, Active_Data, MinValue, MaxValue, ColourMap):

@@ -1,6 +1,7 @@
 #Frontend libiaries
 from pathlib import Path
 import sys
+import os
 import tkinter.filedialog # Allows for the user to open local files from their computer
 import tkinter as tk # Tkinter for the projects frontend for the user
 from PIL import Image, ImageTk #Import pillow to resize images in Tkinter
@@ -117,6 +118,12 @@ class FrontendMain: # All frontend rendering
         pass
 
     def openfile(self): #Implements the frontend logic for opening a file and selectors for opeing a file
-        self.path = tk.filedialog.askopenfilename(initialdir = "/",title = "Select a File",filetypes = (("FITS files", "*.fits*"),("all files","*.*")))
+        try:
+            self.documents_path = os.path.join(os.path.join(os.environ['USERPROFILE']),'Documents')
+        except:
+            self.documents_path = '/'
+
+        self.path = tk.filedialog.askopenfilename(initialdir = self.documents_path,title = "Select a File",filetypes = (("FITS files", "*.fits*"),("all files","*.*")))
         self.hdul = self.bk.get_headers(self.path)
         print(self.hdul)
+
