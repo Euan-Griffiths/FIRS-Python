@@ -4,6 +4,7 @@ import sys
 import os
 import tkinter.filedialog # Allows for the user to open local files from their computer
 import tkinter as tk # Tkinter for the projects frontend for the user
+from tkinter import ttk
 from PIL import Image, ImageTk #Import pillow to resize images in Tkinter
 from running_code.Backend.BackendCode import mainBackend #Import the backend code for the project
 
@@ -13,6 +14,7 @@ class FrontendMain: # All frontend rendering
         #frontend global variables
         self.minval = 0
         self.maxval = 100
+        self.selected_hdu_index = None
         self.darkColour = "#444"
         self.lightColour = "#DDD"
         self.darkmode = False
@@ -124,6 +126,14 @@ class FrontendMain: # All frontend rendering
             self.documents_path = '/'
 
         self.path = tk.filedialog.askopenfilename(initialdir = self.documents_path,title = "Select a File",filetypes = (("FITS files", "*.fits*"),("all files","*.*")))
-        self.hdul = self.bk.get_headers(self.path)
-        print(self.hdul)
+        if not self.path:
+            return
 
+        self.selected_hdu_index = None
+
+        self.hdul = self.bk.get_headers(self.path)
+
+        fileselect = tk.Toplevel()
+        fileselect.title("Select HDU")
+        fileselect.transient(self.window)
+        fileselect.grab_set()
