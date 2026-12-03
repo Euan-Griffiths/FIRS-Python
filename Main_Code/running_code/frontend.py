@@ -8,7 +8,7 @@ from running_code.Backend.BackendCode import mainBackend #Import the backend cod
 
 class FrontendMain: # All frontend rendering 
     def __init__(self):
-        self.bk = mainBackend
+        self.bk = mainBackend()
         #frontend global variables
         self.minval = 0
         self.maxval = 100
