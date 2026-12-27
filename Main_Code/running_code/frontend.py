@@ -134,6 +134,11 @@ class FrontendMain: # All frontend rendering
         self.hdul = self.bk.get_headers(self.path)
 
         fileselect = tk.Toplevel()
-        fileselect.title("Select HDU")
+        fileselect.title("Select Header of image to render")
         fileselect.transient(self.window)
         fileselect.grab_set()
+
+        tk.Label(fileselect, text="choose the Header to render").grid(
+            row=0, column=0, padx=10, pady=(10, 4), sticky="w"
+        )
+        #wants pos 0, 1, 2, 3, 5 as info selectors 0 is index 1 is name 2 is type 5 is dimensions 
