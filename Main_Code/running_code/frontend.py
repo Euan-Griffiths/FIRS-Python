@@ -163,7 +163,8 @@ class FrontendMain: # All frontend rendering
         self.selected_hdu_index = self.string_list_of_headers.index(selected_header_string)
         self.bk.get_data(self.path, self.selected_hdu_index)
         formated_data = self.bk.data_render_Histogram()
-        fig = plt.hist(formated_data, bins=100, color='blue', alpha=0.7)
+        fig, ax = plt.subplots()
+        ax.hist(formated_data, bins=100, color='blue', alpha=0.7)
 
         self.set_bounds_window = tk.Toplevel()
         self.set_bounds_window.title("Set Bounds and Colour Map")
