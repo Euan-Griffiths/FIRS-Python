@@ -1,12 +1,14 @@
 #Frontend libiaries
-from pathlib import Path
-import sys
-import os
+from pathlib import Path #for resolving file paths from the user
+import sys #For platform detection to sort out title bar icon and window size for linux and windows systems
+import os #For file path detection and opening local files
 import tkinter.filedialog # Allows for the user to open local files from their computer
 import tkinter as tk # Tkinter for the projects frontend for the user
 from tkinter import ttk
 from PIL import Image, ImageTk #Import pillow to resize images in Tkinter
 from running_code.Backend.BackendCode import mainBackend #Import the backend code for the project
+from matplotlib import pyplot as plt # Allows for the creation of the image and the rendering of frequancy spectra histograms
+from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg # Allows for the rendering of matplotlib figures into the tkinter window
 
 class FrontendMain: # All frontend rendering 
     def __init__(self):
@@ -120,7 +122,7 @@ class FrontendMain: # All frontend rendering
         pass
 
     def openfile(self): #Implements the frontend logic for opening a file and selectors for opeing a file
-        try:
+        try: # Gets the documents path for the user or defaults to the root directory if the documents path cannot be found
             self.documents_path = os.path.join(os.path.join(os.environ['USERPROFILE']),'Documents')
         except:
             self.documents_path = '/'
@@ -133,12 +135,61 @@ class FrontendMain: # All frontend rendering
 
         self.hdul = self.bk.get_headers(self.path)
 
-        fileselect = tk.Toplevel()
-        fileselect.title("Select Header of image to render")
-        fileselect.transient(self.window)
-        fileselect.grab_set()
+        self.fileselect = tk.Toplevel()
+        self.fileselect.title("Select Header of image to render")
+        self.fileselect.transient(self.window)
+        self.fileselect.grab_set()
 
-        tk.Label(fileselect, text="choose the Header to render").grid(
+        tk.Label(self.fileselect, text="choose the Header to render").grid(
             row=0, column=0, padx=10, pady=(10, 4), sticky="w"
         )
         #wants pos 0, 1, 2, 3, 5 as info selectors 0 is index 1 is name 2 is type 5 is dimensions 
+        self.string_list_of_headers = []
+        for hdu in self.hdul:
+            hdu_string = str(hdu[0])+" "+str(hdu[1])+" "+str(hdu[2])+" "+str(hdu[3])+" "+str(hdu[5])
+            self.string_list_of_headers.append(hdu_string)
+        selected_header = tk.StringVar(
+            self.fileselect, value=self.string_list_of_headers[0]
+        )
+        tk.OptionMenu(
+            self.fileselect, selected_header, *self.string_list_of_headers
+        ).grid(row=1, column=0, padx=10, pady=(4, 10), sticky="w")
+
+        tk.Button(self.fileselect, text="continue", command=lambda: self.bounds_and_cmap(selected_header.get())).grid(row=2, column=0, padx=10, pady=(4, 10), sticky="w")
+
+    def bounds_and_cmap(self, selected_header_string): 
+
+        self.fileselect.destroy()
+        self.selected_hdu_index = self.string_list_of_headers.index(selected_header_string)
+        self.bk.get_data(self.path, self.selected_hdu_index)
+        formated_data = self.bk.data_render_Histogram()
+        fig = plt.hist(formated_data, bins=100, color='blue', alpha=0.7)
+
+        self.set_bounds_window = tk.Toplevel()
+        self.set_bounds_window.title("Set Bounds and Colour Map")
+
+        self.colourmap_list = ["viridis", "plasma", "inferno", "magma", "cividis", "Greys", "Purples", "Blues", "Greens", "Oranges", "Reds", "YlOrBr", "YlOrRd", "OrRd", "PuRd", "RdPu", "BuPu", "GnBu", "PuBu", "YlGnBu", "PuBuGn", "BuGn", "YlGn"]
+        selected_colourmap = tk.StringVar(self.set_bounds_window, value=self.colourmap_list[0])
+        tk.Label(self.set_bounds_window, text="choose the Colour Map to render").grid(row=0, column=0, padx=10, pady=(10, 4), sticky="w")
+        tk.OptionMenu(self.set_bounds_window, selected_colourmap, *self.colourmap_list).grid(row=1, column=0, padx=10, pady=(4, 10), sticky="w")
+        tk.Label(self.set_bounds_window, text="Set the minimum and maximum bounds for the image").grid(row=2, column=0, padx=10, pady=(10, 4), sticky="w")
+        canvas = FigureCanvasTkAgg(fig, master=self.set_bounds_window)
+        canvas.draw()
+        canvas.get_tk_widget().grid(row=3, column=0, padx=10, pady=(10, 4), sticky="w")
+        self.min_bound_entry = tk.scale(self.set_bounds_window, from_=formated_data.min(), to_=formated_data.max(), orient="horizontal")
+        self.min_bound_entry.grid(row=4, column=0, padx=10, pady=(4, 10), sticky="w")
+        self.max_bound_entry = tk.scale(self.set_bounds_window, from_=formated_data.min(), to_=formated_data.max(), orient="horizontal")
+        self.max_bound_entry.grid(row=5, column=0, padx=10, pady=(4, 10), sticky="w")
+
+        tk.Button(self.set_bounds_window, text="Render Image", command=lambda: self.validate_selection(selected_colourmap.get(),self.min_bound_entry.get(), self.max_bound_entry.get())).grid(row=6, column=0, padx=10, pady=(4, 10), sticky="w")
+
+    def validate_selection(self, selected_colourmap, min_bound, max_bound):
+        if min_bound >= max_bound:
+            tk.messagebox.showerror("Invalid Bounds", "Minimum bound must be less than maximum bound.")
+            return
+        self.set_bounds_window.destroy()
+        self.render_image(selected_colourmap, min_bound, max_bound)
+
+    def render_image(self, selected_colourmap, min_bound, max_bound):
+        pass
+        
