@@ -9,6 +9,7 @@ from PIL import Image, ImageTk #Import pillow to resize images in Tkinter
 from running_code.Backend.BackendCode import mainBackend #Import the backend code for the project
 from matplotlib import pyplot as plt # Allows for the creation of the image and the rendering of frequancy spectra histograms
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg # Allows for the rendering of matplotlib figures into the tkinter window
+from tkinterweb import HtmlFrame # Allows for the rendering of HTML files into the tkinter window for help and documentation
 
 class FrontendMain: # All frontend rendering 
     def __init__(self):
@@ -59,6 +60,7 @@ class FrontendMain: # All frontend rendering
         
         # Adding options to the Option menu
         self.option_menu.add_command(label="Dark Mode",command=lambda:self.DarkmodeConfig())
+        self.option_menu.add_command(label="Help",command=lambda:self.help())
         
         # Placing the menu into the frame
         self.window.config(menu=self.Menubar)
@@ -155,34 +157,50 @@ class FrontendMain: # All frontend rendering
             self.fileselect, selected_header, *self.string_list_of_headers
         ).grid(row=1, column=0, padx=10, pady=(4, 10), sticky="w")
 
-        tk.Button(self.fileselect, text="continue", command=lambda: self.bounds_and_cmap(selected_header.get())).grid(row=2, column=0, padx=10, pady=(4, 10), sticky="w")
+        tk.Button(self.fileselect, text="Render a single layer image", command=lambda: self.bounds_and_cmap(selected_header.get())).grid(row=2, column=0, padx=10, pady=(4, 10), sticky="w")
+        tk.Button(self.fileselect, text="Render a multi layer-image").grid(row=3, column=0, padx=10, pady=(4, 10), sticky="w")
 
     def bounds_and_cmap(self, selected_header_string): 
 
+        #terminates the last window and gets sets up the backend for the next stages
         self.fileselect.destroy()
         self.selected_hdu_index = self.string_list_of_headers.index(selected_header_string)
         self.bk.get_data(self.path, self.selected_hdu_index)
+
+
         formated_data = self.bk.data_render_Histogram()
         fig, ax = plt.subplots()
         ax.hist(formated_data, bins=100, color='blue', alpha=0.7)
+        ax.set_yscale("log") # makes data easier to read as there is tradionally one high peak and a long tail of low values in the data.
+        ax.set_xlabel("Pixel Value")
+        ax.set_ylabel("Frequency (log scale)")
 
-        self.set_bounds_window = tk.Toplevel()
+        self.set_bounds_window = tk.Toplevel() #Sets up the next section of user dialog.
         self.set_bounds_window.title("Set Bounds and Colour Map")
 
         self.colourmap_list = ["viridis", "plasma", "inferno", "magma", "cividis", "Greys", "Purples", "Blues", "Greens", "Oranges", "Reds", "YlOrBr", "YlOrRd", "OrRd", "PuRd", "RdPu", "BuPu", "GnBu", "PuBu", "YlGnBu", "PuBuGn", "BuGn", "YlGn"]
+
         selected_colourmap = tk.StringVar(self.set_bounds_window, value=self.colourmap_list[0])
         tk.Label(self.set_bounds_window, text="choose the Colour Map to render").grid(row=0, column=0, padx=10, pady=(10, 4), sticky="w")
-        tk.OptionMenu(self.set_bounds_window, selected_colourmap, *self.colourmap_list).grid(row=1, column=0, padx=10, pady=(4, 10), sticky="w")
-        tk.Label(self.set_bounds_window, text="Set the minimum and maximum bounds for the image").grid(row=2, column=0, padx=10, pady=(10, 4), sticky="w")
-        canvas = FigureCanvasTkAgg(fig, master=self.set_bounds_window)
-        canvas.draw()
-        canvas.get_tk_widget().grid(row=3, column=0, padx=10, pady=(10, 4), sticky="w")
-        self.min_bound_entry = tk.scale(self.set_bounds_window, from_=formated_data.min(), to_=formated_data.max(), orient="horizontal")
-        self.min_bound_entry.grid(row=4, column=0, padx=10, pady=(4, 10), sticky="w")
-        self.max_bound_entry = tk.scale(self.set_bounds_window, from_=formated_data.min(), to_=formated_data.max(), orient="horizontal")
-        self.max_bound_entry.grid(row=5, column=0, padx=10, pady=(4, 10), sticky="w")
+        tk.OptionMenu(self.set_bounds_window, selected_colourmap, *self.colourmap_list).grid(row=0, column=1, padx=10, pady=(4, 10), sticky="w") #dropdown menu for the user to selct the colour map they want to render the image in.
 
-        tk.Button(self.set_bounds_window, text="Render Image", command=lambda: self.validate_selection(selected_colourmap.get(),self.min_bound_entry.get(), self.max_bound_entry.get())).grid(row=6, column=0, padx=10, pady=(4, 10), sticky="w")
+        tk.Label(self.set_bounds_window, text="Set the minimum and maximum bounds for the image").grid(row=1, column=0, padx=10, pady=(10, 4), sticky="w")
+
+        canvas = FigureCanvasTkAgg(fig, master=self.set_bounds_window) #Places the histogram into the tkinter window for the user to view and select bounds from.
+        canvas.draw()
+        canvas.get_tk_widget().grid(row=2, columnspan=2, padx=10, pady=(10, 4), sticky="w")
+
+        self.min_bound_label = tk.Label(self.set_bounds_window, text="Minimum Bound:")
+        self.min_bound_label.grid(row=3, column=0, padx=10, pady=(4, 10), sticky="w")
+        self.min_bound_entry = tk.Scale(self.set_bounds_window, from_=formated_data.min(), to_=formated_data.max(), orient="horizontal")
+        self.min_bound_entry.grid(row=3, column=1, padx=10, pady=(4, 10), sticky="ew")
+
+        self.max_bound_label = tk.Label(self.set_bounds_window, text="Maximum Bound:")
+        self.max_bound_label.grid(row=4, column=0, padx=10, pady=(4, 10), sticky="w")
+        self.max_bound_entry = tk.Scale(self.set_bounds_window, from_=formated_data.min(), to_=formated_data.max(), orient="horizontal")
+        self.max_bound_entry.grid(row=4, column=1, padx=10, pady=(4, 10), sticky="ew")
+
+        tk.Button(self.set_bounds_window, text="Render Image", command=lambda: self.validate_selection(selected_colourmap.get(),self.min_bound_entry.get(), self.max_bound_entry.get())).grid(row=5, column=0, padx=10, pady=(4, 10), sticky="w")
 
     def validate_selection(self, selected_colourmap, min_bound, max_bound):
         if min_bound >= max_bound:
@@ -193,4 +211,9 @@ class FrontendMain: # All frontend rendering
 
     def render_image(self, selected_colourmap, min_bound, max_bound):
         pass
-        
+
+    def help(self):
+        helpframe = tk.Toplevel(self.window, width=1000, height=800)
+        html_frame = HtmlFrame(helpframe, horizontal_scrollbar="auto")
+        html_frame.load_file(str(Path(__file__).resolve().with_name("help.html")))
+        html_frame.pack(fill="both", expand=True)

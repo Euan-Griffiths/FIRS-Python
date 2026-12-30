@@ -71,9 +71,10 @@ matplotlibinstall = check_and_install(("matplotlib",), "matplotlib")
 numpyinstall = check_and_install(("numpy",), "numpy")
 tkinterinstall = check_and_install(("tkinter",))
 PILinstall = check_and_install(("PIL",), "Pillow")
+tkinterwebinstall = check_and_install(("tkinterweb",), "tkinterweb")
 
 if all(
-    (astropyinstall, matplotlibinstall, numpyinstall, tkinterinstall, PILinstall)
+    (astropyinstall, matplotlibinstall, numpyinstall, tkinterinstall, PILinstall, tkinterwebinstall)
 ):
     print("Program Completed Successfully")
 else:
